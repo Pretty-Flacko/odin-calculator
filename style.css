@@ -27,5 +27,8 @@ button {
     height: 100px;
     width: 100px;
     padding: 0;
-    box-sizing: border-box;
+    border: 2px grey solid;
+}
+.equals {
+    background-color: orange;
 }
