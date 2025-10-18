@@ -14,32 +14,59 @@ const operationMap = {
 };
 
 function operate(a, b, operator) {
-    const num1 = parseInt(a), num2 = parseInt(b);
+    const num1 = Number(a), num2 = Number(b);
     return operationMap[operator](num1, num2);
 }
 
 const buttons = document.querySelectorAll("button");
 const display = document.querySelector(".display");
-let a = b = operator = chosenOperator = null;
+let currentValue = operator = chosenOperator = null;
+let shouldResetDisplay = false;
 
 buttons.forEach(button => {
     button.addEventListener("click", () => {
-        if (operationMap[button.textContent]) {
+        const value = button.textContent;
+
+        if (operationMap[value]) {
+            if (currentValue === null) {
+                currentValue = display.textContent;
+            } else if (operator && !shouldResetDisplay) {
+                currentValue = operate(currentValue, display.textContent, operator);
+                display.textContent = currentValue;
+            }
+            operator = value;
+            shouldResetDisplay = true;
+            
             if (chosenOperator) chosenOperator.style.backgroundColor = null;
-            a = display.textContent, operator = button.textContent;
-            display.textContent = "";
-            console.log(a);
             chosenOperator = button;
             button.style.backgroundColor = "yellow";
-        } else if (button.textContent === "=") {
+        }
+
+        else if (value === "=") {
+            
+            if (operator && currentValue !== null) {
+                currentValue = operate(currentValue, display.textContent, operator);
+                display.textContent = currentValue;
+            }
+            operator = null;
+
             if (chosenOperator) chosenOperator.style.backgroundColor = null;
-            if (display.textContent.trim() === "") return;
-            b = display.textContent;
-            console.log(b);
-            display.textContent = operate(a, b, operator);
-        } else if (button.textContent === "C") {
+            chosenOperator = null;
+        }
+        
+        else if (value === "C") {
             display.textContent = "";
-            a = b = operator = chosenOperator = null;
-        } else display.textContent += button.textContent;
+            if (chosenOperator) chosenOperator.style.backgroundColor = null;
+            currentValue = operator = chosenOperator = null;
+            shouldResetDisplay = false;
+        }
+        
+        else {
+            if (shouldResetDisplay) {
+                display.textContent = "";
+                shouldResetDisplay = false;
+            }
+            display.textContent += value;
+        }
     });
 });
